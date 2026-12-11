@@ -1,0 +1,17 @@
+{
+  "name": "student-score-system",
+  "version": "1.0.0",
+  "description": "学生成绩查询管理系统（前后端分离全栈版）- 前端开发高级编程期末综合项目",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/api.test.js"
+  },
+  "author": "汪英博",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0"
+  }
+}
