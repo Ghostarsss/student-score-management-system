@@ -12,7 +12,7 @@
 | 角色2 前端异步与联调 | 高一卓 | 20240305041 | `public/js/api.js`、`public/js/validator.js` | fetch 封装与错误码捕获、防抖筛选、表单前置校验 |
 | 角色3 后端服务与接口 | 张镕岩 | 20240305069 | `server.js`、`routes/*.js`、`middleware/auth.js` | Express 路由与 CORS、token 鉴权与角色中间件、越权 403 拦截 |
 
-各核心文件顶部 `@author` 与上表负责人一一对应；答辩分工与讲稿见 `docs/答辩分工与讲稿.md`。AI 辅助情况见实训报告「AI 协同与纠偏案例」一节。
+各核心文件顶部 `@author` 与上表负责人一一对应。AI 辅助情况见实训报告「AI 协同与纠偏案例」一节。
 
 ## 功能一览
 
@@ -57,7 +57,6 @@ npm start   # 先启动服务（另一终端）
 npm test    # 覆盖登录、越权 403、筛选、新增 201、重复 409、105 分 400、修改、删除、统计、未登录 401 等
 ```
 
-测试记录见 `docs/测试记录.txt`，界面截图见 `docs/screenshots/`，答辩分工与讲稿见 `docs/答辩分工与讲稿.md`。
 
 ## API 一览
 
@@ -98,7 +97,6 @@ student-score-system/
 │       └── ui.js        # 视图切换、事件委托渲染、统计联动、弹窗/Toast
 ├── sql/init.sql         # 建库建表（唯一约束/外键/CHECK）+ 初始化数据
 ├── tests/api.test.js    # 全链路 API 自动化测试
-├── docs/                # 测试记录与界面截图
 └── 小组分工与项目实训报告.docx
 ```
 
