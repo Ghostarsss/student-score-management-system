@@ -1,5 +1,5 @@
 /**
- * @author 汪英博
+ * @author 张镕岩
  * 登录鉴权与角色权限中间件。
  * 登录成功后服务端签发随机 token（内存 session，2 小时过期），
  * 前端以 Authorization: Bearer <token> 携带；密码永不回传前端。

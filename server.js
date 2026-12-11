@@ -1,5 +1,5 @@
 /**
- * @author 汪英博
+ * @author 张镕岩
  * 学生成绩查询管理系统 —— Express 服务入口。
  * 前后端分离：/api/* 为 RESTful 接口（统一 JSON { code, message, data }），
  * public/ 为原生 HTML5+CSS3+原生 JS 前端静态资源。

@@ -1,5 +1,5 @@
 /**
- * @author 汪英博
+ * @author 高一卓
  * 前端 AJAX/fetch 请求层：统一封装、token 携带、res.ok 判断与错误码捕获。
  * 业务错误（400/401/403/404/409）与网络异常统一抛 Error(message)，
  * 由 ui.js 以 Toast/表单提示呈现；操作后只做局部 DOM 更新，绝不整页刷新。
