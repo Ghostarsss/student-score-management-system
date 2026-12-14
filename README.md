@@ -107,6 +107,62 @@ student-score-system/
 - 权限在后端强制：学生查询强制绑定本人学号、增删改一律 403，不依赖前端隐藏按钮。
 - 重复录入由应用层提示（409）+ 数据库联合唯一约束 `UNIQUE(student_no, course_code, term)` 双重拦截；分数范围由前后端校验 + 数据库 `CHECK (0~100)` 兜底。
 
+## 常见问题（本地部署踩坑记录）
+
+以下问题均在 macOS + Docker Desktop 本地部署时实际遇到过，按排查顺序记录。
+
+### 1. Docker 容器在跑，但连不上 MySQL：`ERROR 2003 (HY000): Can't connect to MySQL server on '127.0.0.1:3306' (61)`
+
+原因：用 Docker Desktop 界面启动 `mysql:latest` 时没有填宿主机端口（Host port），容器虽然 `Up`，但端口没有映射到本机。用 `docker ps` 检查，`PORTS` 一列只有 `3306/tcp, 33060/tcp`、没有 `0.0.0.0:3306->3306/tcp`，就是没映射；此时容器名通常也是随机的（如 `kind_almeida`），说明 Container name 同样没填上。
+
+解决：删掉重跑，用命令启动更不容易填错（33060 端口不需要映射，Volumes 不需要填）：
+
+```bash
+docker rm -f kind_almeida   # 换成 docker ps 里看到的实际容器名
+docker run -d --name mysql-score -p 3306:3306 \
+  -e MYSQL_ROOT_PASSWORD=123456 \
+  -e MYSQL_DATABASE=student_score_system \
+  mysql:latest
+```
+
+若用界面启动，必须填：Container name `mysql-score`、3306/tcp 左侧 Host port `3306`、环境变量 `MYSQL_ROOT_PASSWORD=123456` 与 `MYSQL_DATABASE=student_score_system`。若 3306 被本机已有 MySQL 占用，改用 `-p 3307:3306`，同时把 `.env` 的 `DB_PORT` 改为 `3307`。
+
+注意：MySQL 容器第一次启动要初始化十几秒，`docker ps` 显示 `Up` 后立刻连接仍可能失败，等半分钟再连；容器起不来或反复退出时看 `docker logs mysql-score`，最常见原因是没设 `MYSQL_ROOT_PASSWORD`。
+
+### 2. 页面能打开，但登录提示「服务器内部错误，请稍后再试」
+
+原因：前端页面是静态文件，能打开只说明 Node 服务起来了，不代表数据库正常。登录是第一次查数据库（查 `users` 表），数据库连不上、表不存在或账号不对时，后端统一返回 500「服务器内部错误」，真实原因打印在 `npm start` 的终端里，先看那里。
+
+最常见的情况是**数据库是空的**：Docker 的 `MYSQL_DATABASE=student_score_system` 只会建一个空库，不会建表、更不会写入教师/学生账号和成绩数据；重建容器后旧容器里的数据也不会自动带过来。必须手动导入初始化脚本（建库 + 四张表 + 测试账号 + 16 条成绩，可重复导入，但会删表重建、清空已有数据）：
+
+```bash
+mysql -h 127.0.0.1 -P 3306 -u root -p123456 < sql/init.sql
+```
+
+导入后验证（应看到 `students`、`courses`、`users`、`scores` 四张表，`users` 里有 `T001 / teacher`，成绩 16 条）：
+
+```sql
+USE student_score_system;
+SHOW TABLES;
+SELECT username, role FROM users;
+SELECT COUNT(*) FROM scores;
+```
+
+### 3. `.env` 没改或改完没重启
+
+`.env.example` 里的 `DB_PASSWORD` 是占位值，必须改成与 MySQL 容器一致的密码（上例为 `123456`），`DB_NAME`、`DB_PORT` 也要与实际一致。`.env` 只在服务启动时加载，改完必须在 `npm start` 终端按 `Ctrl+C` 停掉再重新 `npm start`，否则仍用旧配置。
+
+### 4. 按终端报错对症排查
+
+| 终端报错 | 含义 | 处理 |
+| --- | --- | --- |
+| `ECONNREFUSED 127.0.0.1:3306` | 容器没跑或端口没映射 | `docker ps` 查状态与 `PORTS`，见问题 1 |
+| `Access denied for user 'root'` | `.env` 密码与容器不一致 | 改 `.env` 的 `DB_PASSWORD` 后重启服务 |
+| `Table 'student_score_system.users' doesn't exist` | 空库未导入 | 执行问题 2 的导入命令 |
+| `Unknown database 'student_score_system'` | 库不存在 | 同上，`init.sql` 会一并建库 |
+
+排查顺序：`docker ps`（容器与端口）→ 导入 `sql/init.sql` 并用上面的 SQL 验证 → 核对 `.env` → 重启 `npm start` → 用教师账号 `T001 / teacher123` 登录。
+
 ## 已知局限
 
 - token 为服务端内存 session，服务重启后需重新登录；多实例部署需改用 Redis/数据库存 session。
